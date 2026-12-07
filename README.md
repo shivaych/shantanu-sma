@@ -44,7 +44,7 @@ schtasks /Create /TN "sma-run" /SC HOURLY /MO 1 /ST 10:00 /TR "D:\shantanu\run.b
 ```
 
 Each `sma run` first syncs replies and bounces, then sends its share of what is left of today's cap with a
-20-45 s random gap between emails, only inside the send window (10:00-17:30 IST, Mon-Fri). The laptop has to be
+10-18 s random gap between emails, only inside the send window (10:00-17:30 IST, Mon-Fri). The laptop has to be
 on and online for scheduled runs; a missed run is simply made up by the next ones.
 
 ```powershell
@@ -80,15 +80,15 @@ To change the resume: `bash scripts/vault.sh open`, replace `profile/Shantanu_re
 | Email copy | `profile/templates/touch1.txt` (subject + body), `touch2.txt`, `touch3.txt` (follow-up bodies) |
 | Resume | `profile/Shantanu_resume.pdf`, attached to touch 1 only |
 | Sequence | touch 1 on day 0, follow-ups on days 4 and 10, in the same Gmail thread; any reply stops it |
-| Daily caps | new emails ramp 100, 200, 300, 400, then 500 per sending day; 500 total including follow-ups |
+| Daily caps | 1500 new emails per sending day; 1500 total including follow-ups |
 | Spacing | at most 10 new emails per company (email domain) per day, Gmail/Yahoo etc. exempt; follow-ups go first |
 | Replies | `replied` (stop and read it), out-of-office ignored, "not interested / unsubscribe / has left" -> `closed` + suppressed |
 | Bounces | `bounced` + added to `data/suppression.txt`; 50%+ bounces over the last 50 first emails auto-pauses (once 20 are out); a first email to a domain with no mail server (DNS) is skipped |
 | Gmail refusal | any SMTP "sending denied" / limit error pauses the campaign immediately |
 | Never | sends to an address twice for the same touch, to a role inbox (hr@, careers@), or to a name it can't greet |
 
-All limits are in `config.yaml`. Follow-ups share the 500, so once they start (day 5) fewer than 500 of each day's
-emails are new; touch 1 reaches all ~17,000 contacts in roughly 3 months of weekdays.
+All limits are in `config.yaml`. Follow-ups share the 1500, so once they start (day 5) fewer than 1500 of each day's
+emails are new; touch 1 reaches all ~17,000 contacts in roughly 3 weeks of weekdays.
 
 ## Tests
 
