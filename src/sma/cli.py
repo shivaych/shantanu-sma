@@ -240,7 +240,9 @@ def report():
     if mailed:
         con.print(f"mailed {mailed}: reply rate {replied / mailed:.1%}, bounce rate {bounced / mailed:.1%}")
     b, n = inbox.bounce_rate(conn, cfg)
-    con.print(f"recent bounce window: {b}/{n}  (auto-pause at {cfg.limits.bounce_pause_threshold:.0%} once {cfg.limits.bounce_min_sample}+ sends)")
+    t = cfg.limits.bounce_pause_threshold
+    rule = f"auto-pause at {t:.0%} once {cfg.limits.bounce_min_sample}+ sends" if t > 0 else "bounce auto-pause off"
+    con.print(f"recent bounce window: {b}/{n}  ({rule})")
     con.print(f"paused: {get_meta(conn, 'paused') == '1'} {get_meta(conn, 'pause_reason') if get_meta(conn, 'paused') == '1' else ''}")
     con.print(f"dry_run: {cfg.dry_run};  last run: {get_meta(conn, 'last_run_at', 'never')}")
     days = conn.execute("SELECT day, SUM(touch_n = 1) AS t1, COUNT(*) AS n FROM messages WHERE direction = 'out' "

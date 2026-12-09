@@ -283,6 +283,20 @@ def test_bounces_suppress_and_autopause(cfg, conn):
     assert get_meta(conn, "paused") == "1"                                     # 3/5 >= 50%
 
 
+def test_zero_threshold_never_autopauses(cfg, conn):
+    cfg.limits.bounce_pause_threshold = 0
+    cfg.limits.warmup = [10]
+    cfg.limits.max_per_company_per_day = 5
+    m = FakeMailer(cfg)
+    runner.run(conn, cfg, m, now=at("2026-10-05"), sleep=no_sleep, anytime=True, log=lambda s: None)
+    now = datetime.now(timezone.utc)
+    m.inbox = [Inbound("b2", "x2", "mailer-daemon@googlemail.com", "Undeliverable", "", now,
+                       {"x-failed-recipients": "asha@acme.com, bina@acme.com, esha@delta.com, divya@gamma.in"})]
+    stats = inbox.sync(conn, cfg, m)
+    assert stats["bounce"] == 4
+    assert get_meta(conn, "paused") != "1"                                     # 4/5 bounced, still sending
+
+
 def test_gmail_refusal_pauses_campaign(cfg, conn):
     m = FakeMailer(cfg)
     m.fail_with = smtplib.SMTPDataError(550, b"5.7.0 Mail sending denied")

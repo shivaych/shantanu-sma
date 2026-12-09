@@ -120,6 +120,8 @@ def bounce_rate(conn: sqlite3.Connection, cfg: Config) -> tuple[int, int]:
 
 
 def maybe_pause_for_bounces(conn: sqlite3.Connection, cfg: Config) -> str:
+    if cfg.limits.bounce_pause_threshold <= 0:      # 0 = bounce auto-pause turned off
+        return ""
     bounced, n = bounce_rate(conn, cfg)
     if n >= cfg.limits.bounce_min_sample and bounced / n >= cfg.limits.bounce_pause_threshold:
         reason = f"auto-paused: {bounced}/{n} recent first emails bounced (threshold {cfg.limits.bounce_pause_threshold:.0%})"

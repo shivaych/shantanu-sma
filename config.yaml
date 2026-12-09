@@ -35,7 +35,8 @@ limits:
   max_per_run: 200
   gap_seconds: [10, 18]             # random pause between two sends
   # Auto-pause when bounces among the most recent first-touch sends reach this share (`sma resume` to continue).
-  bounce_pause_threshold: 0.50
+  # 0 = never auto-pause for bounces (turned off on 2026-12-09 at the user's request).
+  bounce_pause_threshold: 0
   bounce_window: 50
   bounce_min_sample: 20
   # Before a first email, skip the lead if its domain has no mail server (DNS MX/A). Catches dead domains,
